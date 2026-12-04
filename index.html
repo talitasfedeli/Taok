@@ -67,7 +67,19 @@ select,input,textarea{width:100%;padding:12px;border:1px solid #b9cdc2;border-ra
 footer{background:#0b3d2e;color:#fff;padding:28px 16px}
 footer a{color:#ffe08a}
 @media(max-width:640px){.hud{top:auto;position:static}nav.menu a{font-size:15px}}
+#mapaReal{height:420px;width:100%;border-radius:14px;overflow:hidden;background:#cfe9f5;position:relative;z-index:1}
+#mapaReal .leaflet-container{font:inherit}
+.mapa-legenda{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;font-size:14px;font-weight:600}
+.mapa-legenda span{display:inline-flex;align-items:center;gap:6px}
+.mapa-legenda i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #0002}
+#mapaStatus{margin:8px 0 0;color:var(--muted);font-size:14px}
+#mapaEsquematico{margin-top:12px;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+#mapaEsquematico summary{cursor:pointer;font-weight:700;color:var(--verde)}
+.leaflet-popup-content{font-size:15px;line-height:1.45}
+.leaflet-popup-content .btn{margin-top:6px}
+@media(max-width:640px){#mapaReal{height:360px}}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
 <header class="topo"><div class="topo-in">
@@ -155,8 +167,19 @@ footer a{color:#ffe08a}
 
 <section class="card" id="mapa">
 <h2>📍 Mapa de Regularidade — Fortaleza</h2>
-<p>Visualize o Índice TáOK por bairro, selecione uma região no mapa ou na lista e acesse os detalhes para iniciar o diagnóstico.</p>
+<p>Visualize o Índice TáOK por bairro no mapa de Fortaleza, selecione um marcador no mapa ou um bairro na lista e acesse os detalhes para iniciar o diagnóstico.</p>
 <div class="mapa">
+<div id="mapaReal" role="application" aria-label="Mapa interativo de Fortaleza com bairros e Índice TáOK"></div>
+<p id="mapaStatus" aria-live="polite">Mapa interativo de Fortaleza. Selecione um marcador para ver o Índice TáOK do bairro e iniciar o diagnóstico. Os limites territoriais têm como referência o Fortaleza em Mapas (Ipplan Fortaleza).</p>
+<div class="mapa-legenda" aria-label="Legenda do Índice TáOK">
+<span><i style="background:#0e9f6e"></i> 70% ou mais</span>
+<span><i style="background:#ffc531"></i> 50% a 69%</span>
+<span><i style="background:#e4572e"></i> Abaixo de 50%</span>
+<span style="font-weight:400;color:var(--muted)">Base cartográfica: © OpenStreetMap contributors • Limites: Fortaleza em Mapas / Ipplan Fortaleza</span>
+</div>
+<details id="mapaEsquematico">
+<summary>Mapa esquemático — alternativa quando o mapa interativo não carregar</summary>
+<p style="color:var(--muted);margin:8px 0">Representação simplificada dos mesmos bairros e índices. Os marcadores abaixo permanecem clicáveis.</p>
 <svg viewBox="0 0 600 340" role="img" aria-label="Mapa esquemático de bairros de Fortaleza" style="width:100%;background:#cfe9f5;border-radius:14px">
 <rect x="0" y="0" width="600" height="70" fill="#9fd3e8"/><text x="16" y="40" font-size="16" font-weight="700">Oceano Atlântico</text>
 <g class="pin" tabindex="0" role="button" aria-label="Ver detalhes de Meireles" data-bairro="Meireles" data-pct="72"><circle cx="330" cy="105" r="30" fill="transparent"/><circle class="pin-core" cx="330" cy="105" r="16" fill="#0e9f6e"/><text x="355" y="110">Meireles • 72%</text></g>
@@ -166,6 +189,7 @@ footer a{color:#ffe08a}
 <g class="pin" tabindex="0" role="button" aria-label="Ver detalhes de Parangaba" data-bairro="Parangaba" data-pct="29"><circle cx="230" cy="235" r="30" fill="transparent"/><circle class="pin-core" cx="230" cy="235" r="16" fill="#e4572e"/><text x="255" y="240">Parangaba • 29%</text></g>
 <g class="pin" tabindex="0" role="button" aria-label="Ver detalhes da Barra do Ceará" data-bairro="Barra do Ceará" data-pct="24"><circle cx="110" cy="105" r="30" fill="transparent"/><circle class="pin-core" cx="110" cy="105" r="16" fill="#e4572e"/><text x="20" y="90">Barra do Ceará • 24%</text></g>
 </svg>
+</details>
 <div class="bairro-detalhe" id="bairroDetalhe" aria-live="polite" tabindex="-1">
 <h3 style="margin:0 0 6px">📍 Clique num bairro do mapa ou num botão abaixo</h3>
 <p style="margin:0">Ao selecionar um bairro, os detalhes são apresentados neste painel, com o Índice TáOK da região e o acesso direto ao diagnóstico.</p>
@@ -259,6 +283,7 @@ footer a{color:#ffe08a}
 <button class="btn sec" type="button" onclick="fecharProposta()">Cancelar</button>
 <p id="propostaModalTxt" aria-live="polite"></p></form>
 </div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const BAIRROS=["Aldeota","Barra do Ceará","Benfica","Bom Jardim","Carlito Pamplona","Centro","Cidade dos Funcionários","Cocó","Conjunto Ceará","Dionísio Torres","Fátima","Granja Portugal","Henrique Jorge","Jacarecanga","Jangurussu","Jardim Iracema","Joaquim Távora","José Bonifácio","José Walter","Lagoa Redonda","Luciano Cavalcante","Meireles","Messejana","Mondubim","Montese","Mucuripe","Papicu","Parangaba","Parque Araxá","Passaré","Praia de Iracema","Rodolfo Teófilo","Sabiaguaba","São Gerardo","Serrinha","Varjota","Vila Velha"];
 const MISSOES=[
@@ -339,6 +364,74 @@ function abrirProposta(){document.getElementById("modalProposta").classList.add(
 function fecharProposta(){document.getElementById("modalProposta").classList.remove("show")}
 document.getElementById("formProposta").addEventListener("submit",e=>{e.preventDefault();let proto="TAOK-PROP-"+Date.now().toString().slice(-6);let ganho=!S.proposta;S.proposta=true;if(ganho){S.moedas+=50;S.xp+=20}salvar();let msg="✅ Proposta solicitada! Protocolo: "+proto+". Um engenheiro parceiro avaliará a solicitação e responderá em até 24h úteis."+(ganho?" +50 TáCoins e +20 XP.":"");document.getElementById("propostaModalTxt").textContent=msg;document.getElementById("propostaStatus").textContent=msg;document.getElementById("propostaStatus2").textContent=msg;toast(msg)});
 function reiniciarProgresso(){localStorage.removeItem("taok_melhorado");S={moedas:0,xp:0,score:0,missoes:0,check:false,proposta:false,resgates:[]};render();calcART();toast("Progresso reiniciado. Saldo, XP e etapas foram zerados.")}
+
+/* Mapa real — Leaflet + OpenStreetMap, inicialização sob demanda */
+const BAIRROS_MAPA=[
+ {nome:"Meireles",pct:72,coords:[-3.723,-38.499]},
+ {nome:"Aldeota",pct:68,coords:[-3.735,-38.496]},
+ {nome:"Centro",pct:51,coords:[-3.727,-38.523]},
+ {nome:"Messejana",pct:38,coords:[-3.831,-38.489]},
+ {nome:"Parangaba",pct:29,coords:[-3.777,-38.568]},
+ {nome:"Barra do Ceará",pct:24,coords:[-3.707,-38.587]}
+];
+let mapaRealObj=null,mapaRealIniciado=false,mapaTileCarregou=false;
+function corPorPct(p){return p>=70?"#0e9f6e":p>=50?"#ffc531":"#e4572e"}
+function mostrarMapaFallback(motivo){
+ const real=document.getElementById("mapaReal"); if(real) real.style.display="none";
+ const det=document.getElementById("mapaEsquematico"); if(det){det.open=true;det.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ const st=document.getElementById("mapaStatus"); if(st) st.textContent=motivo+" O mapa esquemático abaixo apresenta os mesmos bairros e índices, e os botões de bairros seguem disponíveis.";
+}
+function iniciarMapaReal(){
+ if(mapaRealIniciado) { if(mapaRealObj) setTimeout(()=>mapaRealObj.invalidateSize(),250); return; }
+ const el=document.getElementById("mapaReal"); if(!el) return;
+ if(typeof L==="undefined"){ mostrarMapaFallback("O mapa interativo não pôde ser carregado nesta conexão."); return; }
+ mapaRealIniciado=true;
+ try{
+  mapaRealObj=L.map("mapaReal",{scrollWheelZoom:false}).setView([-3.7319,-38.5267],12);
+  mapaRealObj.on("focus",()=>mapaRealObj.scrollWheelZoom.enable());
+  mapaRealObj.on("blur",()=>mapaRealObj.scrollWheelZoom.disable());
+  const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap</a> contributors &bull; Limites: Fortaleza em Mapas / Ipplan Fortaleza"});
+  tiles.on("tileload",()=>{mapaTileCarregou=true});
+  tiles.on("tileerror",()=>{});
+  tiles.addTo(mapaRealObj);
+  setTimeout(()=>{ if(!mapaTileCarregou){ const st=document.getElementById("mapaStatus"); if(st) st.textContent="O mapa interativo ainda não carregou nesta conexão. O mapa esquemático foi aberto abaixo com os mesmos bairros e índices, e os botões de bairros seguem disponíveis."; const det=document.getElementById("mapaEsquematico"); if(det) det.open=true; } },4000);
+  BAIRROS_MAPA.forEach(b=>{
+   const cor=corPorPct(b.pct);
+   const mk=L.circleMarker(b.coords,{radius:14,color:"#ffffff",weight:3,fillColor:cor,fillOpacity:.92}).addTo(mapaRealObj);
+   mk.bindPopup("<strong>"+b.nome+" — "+b.pct+"% TáOK</strong><br>Índice TáOK do bairro.<br><button type='button' class='btn peq' onclick=\"mostrarBairro('"+b.nome+"',"+b.pct+")\">Ver detalhes e fazer check-up</button>");
+   mk.on("click",()=>{ mostrarBairro(b.nome,b.pct); });
+   mk.bindTooltip(b.nome+" • "+b.pct+"%",{direction:"top",offset:[0,-14]});
+  });
+  /* Limites oficiais dos bairros — tentativa via API de Dados Abertos do Fortaleza em Mapas (mapa 21: Bairros de Fortaleza, Decreto nº 14.498/2019). Se a requisição falhar ou for bloqueada, o mapa segue apenas com os marcadores. */
+  try{
+   const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+   if(ctrl) setTimeout(()=>ctrl.abort(),7000);
+   fetch("https://mapas.fortaleza.ce.gov.br/api/v1/geojson?id=21",{signal:ctrl?ctrl.signal:undefined})
+    .then(r=>{ if(!r.ok) throw new Error("geojson"); return r.json(); })
+    .then(gj=>{
+     if(!gj||!gj.features||!mapaRealObj) return;
+     const porNome={}; BAIRROS_MAPA.forEach(b=>porNome[b.nome.toLowerCase()]=b);
+     L.geoJSON(gj,{style:{color:"#0b6b4f",weight:1,fillColor:"#0e9f6e",fillOpacity:.06},
+      onEachFeature:(f,layer)=>{
+       const pr=f.properties||{}; const nome=pr.Nome||pr.nome||pr.name||pr.NOME||pr.bairro||"";
+       const hit=nome?porNome[String(nome).trim().toLowerCase()]:null;
+       if(hit){ layer.on("click",()=>mostrarBairro(hit.nome,hit.pct)); layer.bindTooltip(hit.nome+" • "+hit.pct+"%",{sticky:true}); }
+       else if(nome){ layer.bindTooltip(String(nome),{sticky:true}); }
+      }}).addTo(mapaRealObj);
+    }).catch(()=>{});
+  }catch(e){}
+  setTimeout(()=>{ if(mapaRealObj) mapaRealObj.invalidateSize(); },300);
+ }catch(e){ mostrarMapaFallback("O mapa interativo não pôde ser carregado nesta conexão."); }
+}
+(function prepararMapaReal(){
+ const secao=document.getElementById("mapa"); if(!secao) return;
+ if("IntersectionObserver" in window){
+  const obs=new IntersectionObserver((entries)=>{ entries.forEach(en=>{ if(en.isIntersecting){ iniciarMapaReal(); obs.disconnect(); } }); },{rootMargin:"200px 0px",threshold:.05});
+  obs.observe(secao);
+ } else { iniciarMapaReal(); }
+ document.querySelectorAll('a[href="#mapa"]').forEach(a=>a.addEventListener("click",()=>{ setTimeout(iniciarMapaReal,50); setTimeout(()=>{ if(mapaRealObj) mapaRealObj.invalidateSize(); },650); }));
+})();
+
 preencherBairros();render();calcART();
 </script>
 </body></html>
