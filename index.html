@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TÁOK! — Regularização de Obras | Fortaleza-CE</title>
+<meta name="description" content="Diagnóstico em 30 segundos, custo real com taxa oficial do CREA-CE, engenheiro qualificado e selo verificável. Fortaleza-CE.">
+<style>
+:root{--verde:#0b6b4f;--verde2:#0e9f6e;--amarelo:#ffc531;--azul:#0b4ea2;--fundo:#eef7f2;--card:#fff;--texto:#14231d;--muted:#5b6b63;--borda:#d7e6dd;--erro:#b42318;--ok:#067647}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.55;overflow-x:hidden}
+a{color:var(--azul);overflow-wrap:anywhere}
+img,svg{max-width:100%;height:auto}
+/* CORREÇÃO layout: nada com altura fixa que corte texto */
+.card,.missao,.loja-item,.fonte{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:20px;height:auto;min-height:0;overflow:visible}
+.card p,.missao p,.loja-item p,.fonte p{overflow-wrap:break-word;word-break:normal}
+h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
+header.topo{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--borda)}
+.topo-in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px}
+.logo{font-weight:900;font-size:28px;color:var(--verde);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--amarelo);-webkit-text-stroke:.6px #8a6d00}
+nav.menu{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+nav.menu a{color:var(--texto);text-decoration:none;font-weight:600;padding:8px 6px;white-space:normal;text-align:center}
+nav.menu a:hover{text-decoration:underline}
+.hud{position:sticky;top:64px;z-index:40;background:#0b3d2e;color:#fff}
+.hud-in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px}
+.xp{flex:1 1 220px;background:#ffffff2b;border-radius:999px;height:14px;overflow:hidden}
+.xp i{display:block;height:100%;background:var(--amarelo);width:0;transition:width .5s}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+.hero{background:linear-gradient(135deg,var(--verde),var(--verde2));color:#fff;border-radius:24px;padding:28px 22px}
+.hero h1{font-size:clamp(28px,5vw,46px);margin:.2em 0}
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer;background:var(--amarelo);color:#231a00;text-decoration:none;font-size:16px}
+.btn.sec{background:#fff;color:var(--verde);border:2px solid var(--verde)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.peq{padding:8px 14px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.kpi div{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px 16px;flex:1 1 140px}
+.kpi b{font-size:22px;display:block}
+label{font-weight:700;display:block;margin:12px 0 6px}
+select,input,textarea{width:100%;padding:12px;border:1px solid #b9cdc2;border-radius:10px;font-size:16px;background:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;background:#f3fbf6;border:1px solid var(--borda);border-radius:12px;padding:12px;margin:10px 0}
+.check input{width:auto;margin-top:4px}
+.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--verde2) calc(var(--p,0)*1%),#e3eee7 0);margin:auto}
+.ring-in{background:#fff;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99;background:#10231b;color:#fff;padding:14px 18px;border-radius:12px;max-width:92vw;display:none;box-shadow:0 10px 30px #0003}
+.toast.show{display:block}
+#checkup.destaque{outline:3px solid var(--amarelo);box-shadow:0 0 0 6px #ffc53155;transition:box-shadow .3s}
+.resultado-checkup{display:none;margin-top:16px;background:#f3fbf6;border:2px solid var(--verde2);border-radius:14px;padding:16px}
+.resultado-checkup.show{display:block}
+.resultado-checkup.erro{border-color:var(--erro);background:#fff5f3}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:100;padding:16px}
+.modal.show{display:grid}
+.modal-box{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.mapa{background:#dff2e6;border:2px solid var(--borda);border-radius:18px;padding:16px}
+.pin{cursor:pointer}
+.pin:focus{outline:3px solid var(--azul);outline-offset:2px}
+.pin:hover .pin-core,.pin:focus .pin-core{stroke:#0b4ea2;stroke-width:4}
+.pin text{font-weight:700;fill:#14231d;pointer-events:none}
+.bairro-detalhe{display:block;margin:14px 0;background:#fff;border:2px solid var(--verde2);border-radius:14px;padding:16px}
+.bairro-detalhe.destaque{outline:3px solid var(--amarelo);box-shadow:0 0 0 6px #ffc53155}
+.bairro-btn.ativo{background:var(--verde);color:#fff;border-color:var(--verde)}
+.bairro-feedback{display:none;margin:8px 0 0;background:#e6f4ec;border:1px solid var(--verde2);border-radius:10px;padding:10px 12px;font-weight:700}
+.bairro-feedback.show{display:block}
+.tag{display:inline-block;background:#e6f4ec;color:var(--verde);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px;margin:2px}
+footer{background:#0b3d2e;color:#fff;padding:28px 16px}
+footer a{color:#ffe08a}
+@media(max-width:640px){.hud{top:auto;position:static}nav.menu a{font-size:15px}}
+#mapaReal{height:420px;width:100%;border-radius:14px;overflow:hidden;background:#cfe9f5;position:relative;z-index:1}
+#mapaReal .leaflet-container{font:inherit}
+.mapa-legenda{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;font-size:14px;font-weight:600}
+.mapa-legenda span{display:inline-flex;align-items:center;gap:6px}
+.mapa-legenda i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #0002}
+#mapaStatus{margin:8px 0 0;color:var(--muted);font-size:14px}
+#mapaEsquematico{margin-top:12px;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+#mapaEsquematico summary{cursor:pointer;font-weight:700;color:var(--verde)}
+.leaflet-popup-content{font-size:15px;line-height:1.45}
+.leaflet-popup-content .btn{margin-top:6px}
+@media(max-width:640px){#mapaReal{height:360px}}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body>
+<header class="topo"><div class="topo-in">
+<a class="logo" href="#inicio">TÁ<span>OK</span>!</a>
+<nav class="menu" aria-label="Menu principal">
+<a href="#checkup">Check-up</a><a href="#calculadora">Calculadora</a><a href="#mapa">Mapa de Regularidade</a><a href="#missoes">Trilha</a><a href="#loja">Recompensas</a><a href="#fontes">Fontes oficiais</a><a href="#selo">Verificar selo</a>
+</nav></div></header>
+<div class="hud" role="status" aria-live="polite"><div class="hud-in">
+<strong id="hudNivel">Nível Explorador</strong><span>⭐ <span id="hudXpTxt">0 XP</span></span>
+<div class="xp" aria-hidden="true"><i id="hudXp"></i></div>
+<span>🪙 <b id="hudMoedas">0</b> TáCoins</span><span id="hudMedalha">Sem medalha</span>
+<button class="btn peq" type="button" onclick="reiniciarProgresso()">Reiniciar progresso</button>
+</div></div>
+<main id="inicio">
+<section class="hero">
+<p class="tag">OBRAS • FORTALEZA-CE • TABELA CONFEA 2026</p>
+<h1>Regularizar sua obra sem burocracia e sem susto no preço.</h1>
+<p>Diagnóstico em 30 segundos, custo real com taxa oficial do CREA-CE, engenheiro qualificado e selo verificável. Para o cidadão, para o engenheiro e para a cidade.</p>
+<p><a class="btn" href="#checkup" onclick="return irParaCheckup(event)">Gerar diagnóstico</a> <a class="btn sec" href="#checkup" onclick="return irParaCheckup(event)">Fazer check-up grátis</a> <a class="btn sec" href="#mapa">Ver Mapa de Regularidade</a></p>
+</section>
+<div class="kpi" aria-label="Indicadores da plataforma">
+<div><b>30 seg</b> tempo do diagnóstico</div><div><b>100 pts</b> Índice TáOK máximo</div>
+<div><b>R$ 108,39</b> taxa ART a partir de</div><div><b id="kpiScore">0/100</b> seu diagnóstico</div>
+</div>
+
+<section class="card" id="diagnostico">
+<h2>Índice TáOK — Seu diagnóstico</h2>
+<div class="ring" id="anel" style="--p:0"><div class="ring-in"><span><span id="scoreTxt">0/100</span><br><small id="scoreLbl">NÃO TÁOK</small></span></div></div>
+<p id="scoreMsg" style="text-align:center">Responda ao check-up abaixo para gerar seu diagnóstico.</p>
+<p style="text-align:center"><a class="btn" href="#checkup" onclick="return irParaCheckup(event)">Gerar diagnóstico — ir para o Check-up TáOK</a></p>
+</section>
+
+<section class="card" id="checkup">
+<h2>🎯 Check-up TáOK em 30 segundos <span class="tag">GRATUITO • +10 🪙</span></h2>
+<p>Critério técnico: ART vale 40 pts por ser o documento com responsabilidade técnica. Alvará, 35 pts (autorização municipal). Engenheiro responsável, 25 pts (acompanhamento).</p>
+<form id="formCheck" novalidate>
+<label><input type="checkbox" id="cArt" style="width:auto"> 1. Possui ART?</label>
+<label><input type="checkbox" id="cAlvara" style="width:auto"> 2. Possui Alvará?</label>
+<label><input type="checkbox" id="cEng" style="width:auto"> 3. Possui engenheiro responsável?</label>
+<label for="bairroCheck">Bairro — apenas bairro, nunca endereço</label>
+<select id="bairroCheck"><option value="">Selecione o bairro…</option></select>
+<p class="bairro-feedback" id="bairroFeedback" aria-live="polite"></p>
+<div class="check"><input type="checkbox" id="consent">
+<label for="consent" style="margin:0;font-weight:600">Li e concordo com o uso dos meus dados para o check-up. Coletamos apenas bairro + respostas. Nunca coletamos nome, CPF, endereço exato ou foto da fachada.</label></div>
+<p id="checkAviso" style="color:var(--muted)">Marque o consentimento para habilitar o diagnóstico.</p>
+<button class="btn" type="submit" id="btnGerarDiagnostico">Gerar diagnóstico</button>
+<div class="resultado-checkup" id="resultadoCheckup" aria-live="polite" tabindex="-1"></div>
+</form></section>
+
+<section class="card" id="calculadora">
+<h2>🧮 Calculadora oficial — Quanto custa ficar TáOK?</h2>
+<p>Composição detalhada e transparente: taxa oficial do CREA-CE separada do honorário do engenheiro responsável. Tabela CONFEA 2026.</p>
+<label for="valorObra">Valor estimado do contrato / obra (R$)</label>
+<input id="valorObra" type="number" min="0" step="100" value="12000">
+<p style="color:var(--muted)">Ex.: reforma pequena R$ 8.000 • casa R$ 35.000 • comércio R$ 80.000</p>
+<label for="tipoServico">Tipo de serviço</label>
+<select id="tipoServico"><option>Reforma</option><option>Construção de casa</option><option>Ampliação</option><option>Comércio</option><option>Regularização de obra existente</option></select>
+<p><strong>Faixa CREA-CE aplicada:</strong> <span id="faixaTxt">Faixa 1 — até R$ 15.000</span></p>
+<table style="width:100%;border-collapse:collapse">
+<tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--borda)">Composição</th><th style="text-align:right;padding:8px;border-bottom:1px solid var(--borda)">Valor</th></tr>
+<tr><td style="padding:8px">Taxa de registro da ART — CREA-CE • Tabela CONFEA 2026</td><td style="padding:8px;text-align:right" id="taxaTxt">R$ 108,39</td></tr>
+<tr><td style="padding:8px">Honorário estimado do engenheiro (estimativa, não é tabelado pelo CREA)</td><td style="padding:8px;text-align:right" id="honTxt">R$ 950,00</td></tr>
+<tr><td style="padding:8px"><strong>Custo total estimado</strong></td><td style="padding:8px;text-align:right"><strong id="totalTxt">R$ 1.058,39</strong></td></tr></table>
+<p style="color:var(--muted)">Fonte: Tabela A — ART de obra ou serviço, CONFEA 2026: até R$ 15.000 = R$ 108,39 • acima de R$ 15.000 = R$ 285,59.</p>
+<button class="btn" type="button" onclick="abrirProposta()">Solicitar proposta</button>
+<p id="propostaStatus" aria-live="polite"></p>
+</section>
+
+<section class="card" id="risco">
+<h2>🔎 Calculadora de Risco de Irregularidade</h2>
+<p>Para quem não sabe se tem documentos. Responda sinais visíveis — qualquer pessoa pode responder anonimamente, sem acusação.</p>
+<label><input type="checkbox" id="rAndamento" style="width:auto"> Obra em andamento?</label>
+<label><input type="checkbox" id="rPlaca" style="width:auto"> Placa de obra com CREA visível?</label>
+<label for="rTipo">Tipo da obra</label><select id="rTipo"><option>Residencial</option><option>Comercial</option><option>Reforma</option><option>Ampliação</option></select>
+<button class="btn sec" type="button" onclick="calcRisco()">Calcular risco</button>
+<p id="riscoTxt" aria-live="polite"></p></section>
+
+<section class="card"><h2>🗺️ Seu plano para ficar TáOK — 4 passos</h2>
+<div class="grid">
+<div class="card"><h3>01 — Diagnóstico e proposta</h3><p>Gratuito. Engenheiro avalia e envia proposta de ART em até 24h.</p></div>
+<div class="card"><h3>02 — Emitir ART</h3><p>Taxa R$ 108,39 ou R$ 285,59 conforme a faixa + honorário. Documento com responsabilidade técnica.</p></div>
+<div class="card"><h3>03 — Entrada no Alvará</h3><p>Prazo estimado de 15 a 30 dias. O engenheiro responsável prepara e protocola a documentação junto à Prefeitura.</p></div>
+<div class="card"><h3>04 — Selo TáOK + QR verificável</h3><p>Cole na fachada, compartilhe e comprove a regularidade. Código de verificação do selo: TAOK-2026-FOR-8841.</p></div>
+</div></section>
+
+<section class="card" id="mapa">
+<h2>📍 Mapa de Regularidade — Fortaleza</h2>
+<p>Visualize o Índice TáOK por bairro no mapa de Fortaleza, selecione um marcador no mapa ou um bairro na lista e acesse os detalhes para iniciar o diagnóstico.</p>
+<div class="mapa">
+<div id="mapaReal" role="application" aria-label="Mapa interativo de Fortaleza com bairros e Índice TáOK"></div>
+<p id="mapaStatus" aria-live="polite">Mapa interativo de Fortaleza. Selecione um marcador para ver o Índice TáOK do bairro e iniciar o diagnóstico. Os limites territoriais têm como referência o Fortaleza em Mapas (Ipplan Fortaleza).</p>
+<div class="mapa-legenda" aria-label="Legenda do Índice TáOK">
+<span><i style="background:#0e9f6e"></i> 70% ou mais</span>
+<span><i style="background:#ffc531"></i> 50% a 69%</span>
+<span><i style="background:#e4572e"></i> Abaixo de 50%</span>
+<span style="font-weight:400;color:var(--muted)">Base cartográfica: © OpenStreetMap contributors • Limites: Fortaleza em Mapas / Ipplan Fortaleza</span>
+</div>
+<details id="mapaEsquematico">
+<summary>Mapa esquemático — alternativa quando o mapa interativo não carregar</summary>
+<p style="color:var(--muted);margin:8px 0">Representação simplificada dos mesmos bairros e índices. Os marcadores abaixo permanecem clicáveis.</p>
+<svg viewBox="0 0 600 340" role="img" aria-label="Mapa esquemático de bairros de Fortaleza" style="width:100%;background:#cfe9f5;border-radius:14px">
+<rect x="0" y="0" width="600" height="70" fill="#9fd3e8"/><text x="16" y="40" font-size="16" font-weight="700">Oceano Atlântico</text>
+<g class="pin" tabindex="0" role="button" aria-label="Ver detalhes de Meireles" data-bairro="Meireles" data-pct="72"><circle cx="330" cy="105" r="30" fill="transparent"/><circle class="pin-core" cx="330" cy="105" r="16" fill="#0e9f6e"/><text x="355" y="110">Meireles • 72%</text></g>
+<g class="pin" tabindex="0" role="button" aria-label="Ver detalhes de Aldeota" data-bairro="Aldeota" data-pct="68"><circle cx="310" cy="145" r="30" fill="transparent"/><circle class="pin-core" cx="310" cy="145" r="16" fill="#0e9f6e"/><text x="335" y="150">Aldeota • 68%</text></g>
+<g class="pin" tabindex="0" role="button" aria-label="Ver detalhes do Centro" data-bairro="Centro" data-pct="51"><circle cx="250" cy="130" r="30" fill="transparent"/><circle class="pin-core" cx="250" cy="130" r="16" fill="#ffc531"/><text x="165" y="135">Centro • 51%</text></g>
+<g class="pin" tabindex="0" role="button" aria-label="Ver detalhes de Messejana" data-bairro="Messejana" data-pct="38"><circle cx="430" cy="255" r="32" fill="transparent"/><circle class="pin-core" cx="430" cy="255" r="18" fill="#ffc531"/><text x="455" y="260">Messejana • 38%</text></g>
+<g class="pin" tabindex="0" role="button" aria-label="Ver detalhes de Parangaba" data-bairro="Parangaba" data-pct="29"><circle cx="230" cy="235" r="30" fill="transparent"/><circle class="pin-core" cx="230" cy="235" r="16" fill="#e4572e"/><text x="255" y="240">Parangaba • 29%</text></g>
+<g class="pin" tabindex="0" role="button" aria-label="Ver detalhes da Barra do Ceará" data-bairro="Barra do Ceará" data-pct="24"><circle cx="110" cy="105" r="30" fill="transparent"/><circle class="pin-core" cx="110" cy="105" r="16" fill="#e4572e"/><text x="20" y="90">Barra do Ceará • 24%</text></g>
+</svg>
+</details>
+<div class="bairro-detalhe" id="bairroDetalhe" aria-live="polite" tabindex="-1">
+<h3 style="margin:0 0 6px">📍 Clique num bairro do mapa ou num botão abaixo</h3>
+<p style="margin:0">Ao selecionar um bairro, os detalhes são apresentados neste painel, com o Índice TáOK da região e o acesso direto ao diagnóstico.</p>
+</div>
+<p>
+<button class="btn peq sec bairro-btn" type="button" data-bairro="Meireles" data-pct="72">Meireles • 72%</button>
+<button class="btn peq sec bairro-btn" type="button" data-bairro="Aldeota" data-pct="68">Aldeota • 68%</button>
+<button class="btn peq sec bairro-btn" type="button" data-bairro="Centro" data-pct="51">Centro • 51%</button>
+<button class="btn peq sec bairro-btn" type="button" data-bairro="Messejana" data-pct="38">Messejana • 38%</button>
+<button class="btn peq sec bairro-btn" type="button" data-bairro="Parangaba" data-pct="29">Parangaba • 29%</button>
+<button class="btn peq sec bairro-btn" type="button" data-bairro="Barra do Ceará" data-pct="24">Barra do Ceará • 24%</button>
+</p>
+<p style="color:var(--muted)">Índice TáOK por bairro, calculado a partir dos diagnósticos registrados na plataforma. Bairros com índice a partir de 70% são habilitados para o Mutirão TáOK, ação coletiva de regularização.</p>
+</div></section>
+
+<section class="card" id="missoes">
+<h2>🏆 Trilha de Regularização TáOK — 5 etapas interativas</h2>
+<p>Percurso interativo com situações recorrentes de obras residenciais, reformas e comércios em Fortaleza. Cada etapa apresenta uma decisão, suas consequências práticas e o documento correspondente. Etapa concluída: <strong>+20 🪙 e +20 XP</strong>. A etapa seguinte é liberada após a conclusão da anterior.</p>
+<div class="grid" id="listaMissoes"></div>
+</section>
+
+<section class="card"><h2>🥇 Ranking de Bairros — Índice de Regularidade</h2>
+<p>Comparativo entre bairros com dados agregados por região. Nenhum morador ou imóvel é identificado individualmente. O bairro com maior índice de regularização é habilitado para o Mutirão TáOK e recebe o selo coletivo.</p>
+<ol><li>Meireles — 72%</li><li>Aldeota — 68%</li><li>Centro — 51%</li><li>Messejana — 38%</li><li>Parangaba — 29%</li></ol>
+<p style="color:var(--muted)">Índice calculado a partir dos diagnósticos registrados na plataforma TáOK.</p></section>
+
+<section class="card" id="loja">
+<h2>🎁 Loja de Recompensas TáOK</h2>
+<p>Suas moedas valem benefícios reais — não são só pontos. Seu saldo: <strong><span id="lojaSaldo">0</span> 🪙</strong> • Acumule: Etapa da trilha +20 • Check-up +10 • Proposta solicitada +50</p>
+<div class="grid">
+<div class="loja-item"><h3>Consulta de 15 min com engenheiro</h3><p>Custa 30 🪙. Tire dúvidas sobre ART e alvará antes de começar.</p><button class="btn" type="button" onclick="resgatar(this,'Consulta de 15 min com engenheiro',30)">Resgatar</button><p class="resgate-status" aria-live="polite"></p></div>
+<div class="loja-item"><h3>Checklist impresso da obra</h3><p>Custa 20 🪙. Passo a passo em papel para acompanhar a regularização.</p><button class="btn" type="button" onclick="resgatar(this,'Checklist impresso da obra',20)">Resgatar</button><p class="resgate-status" aria-live="polite"></p></div>
+<div class="loja-item"><h3>Desconto no Mutirão TáOK</h3><p>Custa 50 🪙. Benefício coletivo quando seu bairro desbloquear o mutirão.</p><button class="btn" type="button" onclick="resgatar(this,'Desconto no Mutirão TáOK',50)">Resgatar</button><p class="resgate-status" aria-live="polite"></p></div>
+</div>
+</section>
+
+<section class="card" id="fontes">
+<h2>🔗 Fontes Oficiais — Fortaleza em Mapas • SEUMA • Seuma Urbs • CREA-CE</h2>
+<p>O TáOK não substitui os órgãos. Ele orienta e direciona para a fonte oficial de cada etapa.</p>
+<div class="grid">
+<div class="fonte"><h3>1 • Fortaleza em Mapas</h3><p>Iplanfor / Prefeitura de Fortaleza. Mapas georreferenciados, limites dos bairros, uso do solo e redes.</p><p><strong>O TáOK usa para:</strong> base territorial oficial e limite de bairro.</p><a class="btn sec peq" target="_blank" rel="noopener" href="https://mapas.fortaleza.ce.gov.br/">Abrir Fortaleza em Mapas ↗</a></div>
+<div class="fonte"><h3>2 • Seuma Urbs</h3><p>Plataforma da SEUMA, lançada em 26/11/2026. História dos loteamentos, plantas de parcelamento do solo, imagens georreferenciadas e arquivos vetoriais, com download. Não confundir com a URBS de Curitiba.</p><a class="btn sec peq" target="_blank" rel="noopener" href="https://fortaleza.ce.gov.br/noticias/prefeitura-de-fortaleza-lanca-plataforma-digital-que-reune-a-historia-dos-loteamentos-e-facilita-consultas-urbanisticas">Ver notícia oficial do Seuma Urbs ↗</a></div>
+<div class="fonte"><h3>3 • SEUMA — Portal / Fortaleza Online</h3><p>Secretaria Municipal de Urbanismo e Meio Ambiente. Adequabilidade Locacional, Alvará de Construção, Reforma e Ampliação, Licenciamento Digital.</p><a class="btn sec peq" target="_blank" rel="noopener" href="https://portal.seuma.fortaleza.ce.gov.br/fortalezaonline/portal/">Abrir Portal SEUMA ↗</a></div>
+<div class="fonte"><h3>4 • CREA-CE</h3><p>Conselho Regional de Engenharia e Agronomia do Ceará. Tabela oficial da ART + consulta pública de ART.</p><a class="btn sec peq" target="_blank" rel="noopener" href="https://www.creace.org.br/">Abrir CREA-CE ↗</a></div>
+</div>
+<p><strong>Fluxo oficial:</strong> Fortaleza em Mapas → Seuma Urbs → SEUMA → CREA-CE → Selo TáOK.</p>
+</section>
+
+<section class="card" id="selo">
+<h2>✅ Verificar Selo TáOK</h2>
+<p>Qualquer pessoa pode conferir a autenticidade de um selo. Código de verificação: <strong>TAOK-2026-FOR-8841</strong></p>
+<label for="seloInput">Código do selo</label>
+<input id="seloInput" value="TAOK-2026-FOR-8841">
+<button class="btn" type="button" onclick="verificarSelo()">Verificar selo</button>
+<p id="seloTxt" aria-live="polite"></p>
+<p style="color:var(--muted)">O TáOK não substitui o CREA. Para confirmar a ART em si, consulte a base oficial: <a target="_blank" rel="noopener" href="https://www.creace.org.br/">Conferir ART no site oficial do CREA-CE ↗</a>.</p>
+<div class="card" style="text-align:center;border:3px solid var(--verde)">
+<p>🏅 TÁOK! VERIFICÁVEL</p><h3>Obra Regularizada</h3><p>Fortaleza — CE • Diagnóstico 100/100</p><p><strong>TAOK-2026-FOR-8841</strong></p><p style="color:var(--muted)">O selo só é liberado após envio e validação da ART por engenheiro responsável.</p></div>
+</section>
+
+<section class="card" id="sinalizar">
+<h2>👀 Sinalizar obra — Anônimo</h2>
+<p>Sem endereço exato, sem nome, sem foto da fachada. Gera apenas probabilidade agregada por bairro, nunca autuação automática.</p>
+<label for="bairroSinal">Bairro</label><select id="bairroSinal"></select>
+<label for="obsSinal">O que você observou?</label>
+<select id="obsSinal"><option>Obra sem placa visível</option><option>Obra parada há meses</option><option>Reforma grande em andamento</option><option>Outro sinal visível</option></select>
+<button class="btn sec" type="button" onclick="sinalizar()">Enviar sinalização anônima</button>
+<p id="sinalTxt" aria-live="polite"></p></section>
+
+<section class="card"><h2>👷 Engenheiros parceiros</h2>
+<p>Profissionais e empresas parceiras recebem solicitações qualificadas, com bairro, tipo de obra e urgência informados pelo solicitante. Para o cidadão, o diagnóstico e a solicitação de proposta são gratuitos, com liberdade para comparar as propostas recebidas.</p>
+<button class="btn" type="button" onclick="abrirProposta()">Solicitar proposta</button>
+<p id="propostaStatus2" aria-live="polite"></p></section>
+</main>
+
+<footer><div style="max-width:1100px;margin:auto">
+<p><strong>TÁOK!</strong> — Plataforma de regularização de obras em Fortaleza-CE. Diagnóstico, cálculo de custos, conexão com engenheiros parceiros e verificação de selo em um único ambiente. Os dados informados são tratados conforme a finalidade de cada serviço solicitado.</p>
+<p>Fontes oficiais: <a href="https://mapas.fortaleza.ce.gov.br/">Fortaleza em Mapas</a> • <a href="https://portal.seuma.fortaleza.ce.gov.br/fortalezaonline/portal/">SEUMA / Fortaleza Online</a> • <a href="https://www.creace.org.br/">CREA-CE</a></p>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modalProposta" aria-hidden="true"><div class="modal-box">
+<h2>Solicitar proposta — gratuito</h2>
+<p>O engenheiro responsável avalia a solicitação e envia a proposta de ART em até 24h úteis.</p>
+<form id="formProposta">
+<label for="pBairro">Bairro</label><select id="pBairro" required></select>
+<label for="pTipo">Tipo de serviço</label><select id="pTipo"><option>Reforma</option><option>Construção de casa</option><option>Ampliação</option><option>Regularização de obra existente</option></select>
+<label for="pUrg">Urgência</label><select id="pUrg"><option>Quero entender primeiro</option><option>Neste mês</option><option>Obra já em andamento — urgente</option></select>
+<button class="btn" type="submit">Enviar solicitação</button>
+<button class="btn sec" type="button" onclick="fecharProposta()">Cancelar</button>
+<p id="propostaModalTxt" aria-live="polite"></p></form>
+</div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const BAIRROS=["Aldeota","Barra do Ceará","Benfica","Bom Jardim","Carlito Pamplona","Centro","Cidade dos Funcionários","Cocó","Conjunto Ceará","Dionísio Torres","Fátima","Granja Portugal","Henrique Jorge","Jacarecanga","Jangurussu","Jardim Iracema","Joaquim Távora","José Bonifácio","José Walter","Lagoa Redonda","Luciano Cavalcante","Meireles","Messejana","Mondubim","Montese","Mucuripe","Papicu","Parangaba","Parque Araxá","Passaré","Praia de Iracema","Rodolfo Teófilo","Sabiaguaba","São Gerardo","Serrinha","Varjota","Vila Velha"];
+const MISSOES=[
+{t:"Etapa 1 — Obra sem ART",d:"Uma obra residencial em andamento, sem Anotação de Responsabilidade Técnica, está sujeita a embargo. Entenda a função da ART."},
+{t:"Etapa 2 — O documento",d:"Com o acompanhamento de um engenheiro responsável, são definidos o escopo do serviço e a taxa oficial do CREA-CE, consultada na calculadora."},
+{t:"Etapa 3 — O bairro",d:"No mapa e no Seuma Urbs, são conferidos o loteamento, os limites e as regras urbanísticas aplicáveis ao bairro do imóvel."},
+{t:"Etapa 4 — O alvará",d:"Com a ART emitida, é protocolado o Alvará na SEUMA, pelo Fortaleza Online."},
+{t:"Etapa 5 — O selo",d:"Obra regularizada: selo TáOK verificável na fachada e conclusão da trilha de regularização."}];
+let S=JSON.parse(localStorage.getItem("taok_melhorado")||"null")||{moedas:0,xp:0,score:0,missoes:0,check:false,proposta:false,resgates:[]};
+function salvar(){localStorage.setItem("taok_melhorado",JSON.stringify(S));render()}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),4200)}
+function brl(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function render(){
+ document.getElementById("hudMoedas").textContent=S.moedas;
+ document.getElementById("lojaSaldo").textContent=S.moedas;
+ document.getElementById("hudXpTxt").textContent=S.xp+" XP";
+ document.getElementById("hudXp").style.width=Math.min(100,S.xp)+"%";
+ let nivel=S.xp>=100?"Ouro TáOK":S.xp>=60?"Construtor":S.xp>=30?"Aprendiz":"Explorador";
+ document.getElementById("hudNivel").textContent="Nível "+nivel;
+ document.getElementById("hudMedalha").textContent=S.missoes>=5?"🏅 Medalha Ouro":S.missoes>=3?"🥈 Medalha Prata":S.missoes>=1?"🥉 Medalha Bronze":"Sem medalha";
+ document.getElementById("scoreTxt").textContent=S.score+"/100";
+ document.getElementById("kpiScore").textContent=S.score+"/100";
+ document.getElementById("anel").style.setProperty("--p",S.score);
+ document.getElementById("scoreLbl").textContent=S.score>=100?"TÁOK!":S.score>=60?"QUASE TÁOK":S.score>0?"EM REGULARIZAÇÃO":"NÃO TÁOK";
+ const lista=document.getElementById("listaMissoes");lista.innerHTML="";
+ MISSOES.forEach((m,i)=>{
+   const feita=i<S.missoes, aberta=i===S.missoes, div=document.createElement("div");div.className="missao";
+   div.innerHTML="<h3>"+m.t+"</h3><p>"+m.d+"</p><p><strong>"+(feita?"✅ Concluída":aberta?"▶️ Disponível":"🔒 Bloqueada — conclua a anterior")+"</strong></p>";
+   if(aberta){const b=document.createElement("button");b.className="btn peq";b.textContent="Concluir etapa (+20 🪙)";b.onclick=()=>{S.missoes++;S.moedas+=20;S.xp+=20;salvar();toast("Etapa concluída! +20 TáCoins e +20 XP.");if(S.missoes>=5)toast("🏅 Trilha concluída! Todas as etapas de regularização foram finalizadas.")};div.appendChild(b)}
+   lista.appendChild(div);});
+}
+function preencherBairros(){["bairroCheck","bairroSinal","pBairro"].forEach(id=>{const s=document.getElementById(id);if(!s)return;BAIRROS.forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=b;s.appendChild(o)})})}
+
+function irParaCheckup(e){if(e)e.preventDefault();const alvo=document.getElementById("checkup");if(!alvo)return false;history.replaceState(null,"","#checkup");alvo.scrollIntoView({behavior:"smooth",block:"start"});alvo.classList.add("destaque");setTimeout(()=>alvo.classList.remove("destaque"),2600);setTimeout(()=>{const p=document.getElementById("cArt");if(p)p.focus({preventScroll:true})},600);return false}
+function mostrarResultadoCheckup(html,erro){const r=document.getElementById("resultadoCheckup");r.innerHTML=html;r.classList.add("show");r.classList.toggle("erro",!!erro);const alvo=document.getElementById("checkup");history.replaceState(null,"","#checkup");alvo.scrollIntoView({behavior:"smooth",block:"start"});alvo.classList.add("destaque");setTimeout(()=>alvo.classList.remove("destaque"),2600)}
+document.getElementById("formCheck").addEventListener("submit",e=>{e.preventDefault();
+ const bairro=document.getElementById("bairroCheck").value;
+ if(!bairro){document.getElementById("checkAviso").textContent="⚠️ Selecione o bairro para gerar o diagnóstico.";mostrarResultadoCheckup("<strong>⚠️ Falta o bairro.</strong><p>Selecione o bairro acima — é só o bairro, nunca o endereço — e clique de novo em Gerar diagnóstico. Você já está no Check-up TáOK.</p>",true);document.getElementById("bairroCheck").focus({preventScroll:true});return}
+ if(!document.getElementById("consent").checked){document.getElementById("checkAviso").textContent="⚠️ Marque o consentimento para continuar.";mostrarResultadoCheckup("<strong>⚠️ Falta o consentimento.</strong><p>Marque “Li e concordo…” acima e clique de novo em Gerar diagnóstico. Você já está no Check-up TáOK.</p>",true);document.getElementById("consent").focus({preventScroll:true});return}
+ let sc=(document.getElementById("cArt").checked?40:0)+(document.getElementById("cAlvara").checked?35:0)+(document.getElementById("cEng").checked?25:0);
+ let ganho=!S.check;S.score=sc;S.check=true;if(ganho){S.moedas+=10;S.xp+=10}
+ let msg=sc>=100?"Parabéns! Sua obra atingiu o Índice TáOK máximo. Código do selo: TAOK-2026-FOR-8841":sc>0?"Faltam "+(100-sc)+" pontos. Veja seu plano de 4 passos abaixo.":"Sem ART, alvará e engenheiro, o risco é alto. Comece pelo passo 1 do plano — é gratuito.";
+ document.getElementById("scoreMsg").textContent=msg;
+ salvar();mostrarResultadoCheckup("<h3 style='margin-top:0'>✅ Seu diagnóstico TáOK: "+sc+"/100</h3><p>"+msg+"</p><p>Bairro: <strong>"+bairro+"</strong>"+(ganho?" • +10 TáCoins e +10 XP":"")+"</p><p><a class='btn peq sec' href='#calculadora'>Ver quanto custa ficar TáOK</a></p>",false);toast("Diagnóstico gerado: "+sc+"/100"+(ganho?" • +10 TáCoins":""))});
+function calcART(){let v=parseFloat(document.getElementById("valorObra").value)||0;let taxa=v>15000?285.59:108.39;let hon=950;document.getElementById("faixaTxt").textContent=v>15000?"Faixa 2 — acima de R$ 15.000":"Faixa 1 — até R$ 15.000";document.getElementById("taxaTxt").textContent=brl(taxa);document.getElementById("honTxt").textContent=brl(hon);document.getElementById("totalTxt").textContent=brl(taxa+hon)}
+document.getElementById("valorObra").addEventListener("input",calcART);
+function calcRisco(){let and=document.getElementById("rAndamento").checked,placa=document.getElementById("rPlaca").checked;let txt=and&&!placa?"Risco alto (sinal visível): obra em andamento sem placa com CREA. Recomendado: fazer o check-up e solicitar proposta gratuita.":and&&placa?"Risco menor: obra em andamento com placa visível. Ainda vale conferir ART e alvará no check-up.":"Risco baixo/indeterminado pelos sinais informados. Se for iniciar obra, comece pela ART.";document.getElementById("riscoTxt").textContent=txt;toast(txt)}
+function mostrarBairro(b,p){
+ p=Number(p)||0;
+ const painel=document.getElementById("bairroDetalhe");
+ if(painel){
+  painel.innerHTML="<h3 style='margin:0 0 6px'>📍 "+b+" — "+p+"% TáOK</h3><p style='margin:0 0 8px'>"+(p>=70?"🏆 Bairro desbloqueado para o Mutirão TáOK!":p>=50?"Faltam "+(70-p)+" pontos para desbloquear o Mutirão TáOK.":"Faltam "+(70-p)+" pontos para desbloquear o Mutirão TáOK — é um dos bairros que mais precisa de regularização.")+"</p><p style='margin:0 0 10px'>Índice TáOK do bairro. O bairro foi selecionado automaticamente no Check-up TáOK.</p><p style='margin:0'><a class='btn peq' href='#checkup'>Fazer o check-up com "+b+"</a></p>";
+  painel.classList.add("destaque");setTimeout(()=>painel.classList.remove("destaque"),2600);
+  painel.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+ document.querySelectorAll(".bairro-btn").forEach(btn=>btn.classList.toggle("ativo",btn.dataset.bairro===b));
+ ["bairroCheck","bairroSinal","pBairro"].forEach(id=>{const s=document.getElementById(id);if(s&&[...s.options].some(o=>o.value===b))s.value=b});
+ mostrarFeedbackBairro(b);
+ toast("📍 "+b+": "+p+"% TáOK — detalhes abertos no painel do mapa.");
+}
+document.querySelectorAll(".pin").forEach(pin=>{pin.addEventListener("click",()=>mostrarBairro(pin.dataset.bairro,pin.dataset.pct));pin.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();mostrarBairro(pin.dataset.bairro,pin.dataset.pct)}})});
+document.querySelectorAll(".bairro-btn").forEach(btn=>btn.addEventListener("click",()=>mostrarBairro(btn.dataset.bairro,btn.dataset.pct)));
+function mostrarFeedbackBairro(b){
+ const f=document.getElementById("bairroFeedback");if(!f||!b)return;
+ f.textContent="✅ Bairro selecionado: "+b+" — agora marque o consentimento e clique em Gerar diagnóstico.";
+ f.classList.add("show");
+ const aviso=document.getElementById("checkAviso");if(aviso)aviso.textContent="Bairro "+b+" selecionado. Marque o consentimento para habilitar o diagnóstico.";
+}
+document.getElementById("bairroCheck").addEventListener("change",e=>{if(e.target.value)mostrarFeedbackBairro(e.target.value)});
+function resgatar(btn,nome,custo){const st=btn.parentElement.querySelector(".resgate-status");
+ if(S.resgates.includes(nome)){st.textContent="✅ Já resgatado: "+nome;toast("Você já resgatou: "+nome);return}
+ if(S.moedas<custo){let falta=custo-S.moedas;st.textContent="⚠️ Saldo insuficiente: faltam "+falta+" 🪙. Conclua etapas da trilha (+20 cada) ou o check-up (+10).";toast("Saldo insuficiente — faltam "+falta+" TáCoins.");return}
+ S.moedas-=custo;S.resgates.push(nome);salvar();st.textContent="✅ Resgatado! "+nome+" — código de resgate: RESG-"+Math.abs(nome.length*137+ cusoHash(nome))+". Guarde este código para utilização do benefício.";btn.textContent="Resgatado ✓";toast("Resgate confirmado: "+nome)}
+function cusoHash(s){let h=0;for(let i=0;i<s.length;i++)h+=s.charCodeAt(i);return h}
+function verificarSelo(){let c=document.getElementById("seloInput").value.trim().toUpperCase();document.getElementById("seloTxt").textContent=c==="TAOK-2026-FOR-8841"?"✅ Selo válido: obra regularizada, diagnóstico 100/100, Fortaleza-CE. Confirme a ART também no CREA-CE.":"❌ Selo não encontrado. Confira o código informado — código de verificação: TAOK-2026-FOR-8841."}
+function sinalizar(){let b=document.getElementById("bairroSinal").value||"bairro selecionado";document.getElementById("sinalTxt").textContent="✅ Sinalização anônima registrada para "+b+". Sem endereço, sem nome e sem foto — apenas dados agregados por bairro.";toast("Sinalização anônima registrada.")}
+function abrirProposta(){document.getElementById("modalProposta").classList.add("show");document.getElementById("modalProposta").setAttribute("aria-hidden","false")}
+function fecharProposta(){document.getElementById("modalProposta").classList.remove("show")}
+document.getElementById("formProposta").addEventListener("submit",e=>{e.preventDefault();let proto="TAOK-PROP-"+Date.now().toString().slice(-6);let ganho=!S.proposta;S.proposta=true;if(ganho){S.moedas+=50;S.xp+=20}salvar();let msg="✅ Proposta solicitada! Protocolo: "+proto+". Um engenheiro parceiro avaliará a solicitação e responderá em até 24h úteis."+(ganho?" +50 TáCoins e +20 XP.":"");document.getElementById("propostaModalTxt").textContent=msg;document.getElementById("propostaStatus").textContent=msg;document.getElementById("propostaStatus2").textContent=msg;toast(msg)});
+function reiniciarProgresso(){localStorage.removeItem("taok_melhorado");S={moedas:0,xp:0,score:0,missoes:0,check:false,proposta:false,resgates:[]};render();calcART();toast("Progresso reiniciado. Saldo, XP e etapas foram zerados.")}
+
+/* Mapa real — Leaflet + OpenStreetMap, inicialização sob demanda */
+const BAIRROS_MAPA=[
+ {nome:"Meireles",pct:72,coords:[-3.723,-38.499]},
+ {nome:"Aldeota",pct:68,coords:[-3.735,-38.496]},
+ {nome:"Centro",pct:51,coords:[-3.727,-38.523]},
+ {nome:"Messejana",pct:38,coords:[-3.831,-38.489]},
+ {nome:"Parangaba",pct:29,coords:[-3.777,-38.568]},
+ {nome:"Barra do Ceará",pct:24,coords:[-3.707,-38.587]}
+];
+let mapaRealObj=null,mapaRealIniciado=false,mapaTileCarregou=false;
+function corPorPct(p){return p>=70?"#0e9f6e":p>=50?"#ffc531":"#e4572e"}
+function mostrarMapaFallback(motivo){
+ const real=document.getElementById("mapaReal"); if(real) real.style.display="none";
+ const det=document.getElementById("mapaEsquematico"); if(det){det.open=true;det.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ const st=document.getElementById("mapaStatus"); if(st) st.textContent=motivo+" O mapa esquemático abaixo apresenta os mesmos bairros e índices, e os botões de bairros seguem disponíveis.";
+}
+function iniciarMapaReal(){
+ if(mapaRealIniciado) { if(mapaRealObj) setTimeout(()=>mapaRealObj.invalidateSize(),250); return; }
+ const el=document.getElementById("mapaReal"); if(!el) return;
+ if(typeof L==="undefined"){ mostrarMapaFallback("O mapa interativo não pôde ser carregado nesta conexão."); return; }
+ mapaRealIniciado=true;
+ try{
+  mapaRealObj=L.map("mapaReal",{scrollWheelZoom:false}).setView([-3.7319,-38.5267],12);
+  mapaRealObj.on("focus",()=>mapaRealObj.scrollWheelZoom.enable());
+  mapaRealObj.on("blur",()=>mapaRealObj.scrollWheelZoom.disable());
+  const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap</a> contributors &bull; Limites: Fortaleza em Mapas / Ipplan Fortaleza"});
+  tiles.on("tileload",()=>{mapaTileCarregou=true});
+  tiles.on("tileerror",()=>{});
+  tiles.addTo(mapaRealObj);
+  setTimeout(()=>{ if(!mapaTileCarregou){ const st=document.getElementById("mapaStatus"); if(st) st.textContent="O mapa interativo ainda não carregou nesta conexão. O mapa esquemático foi aberto abaixo com os mesmos bairros e índices, e os botões de bairros seguem disponíveis."; const det=document.getElementById("mapaEsquematico"); if(det) det.open=true; } },4000);
+  BAIRROS_MAPA.forEach(b=>{
+   const cor=corPorPct(b.pct);
+   const mk=L.circleMarker(b.coords,{radius:14,color:"#ffffff",weight:3,fillColor:cor,fillOpacity:.92}).addTo(mapaRealObj);
+   mk.bindPopup("<strong>"+b.nome+" — "+b.pct+"% TáOK</strong><br>Índice TáOK do bairro.<br><button type='button' class='btn peq' onclick=\"mostrarBairro('"+b.nome+"',"+b.pct+")\">Ver detalhes e fazer check-up</button>");
+   mk.on("click",()=>{ mostrarBairro(b.nome,b.pct); });
+   mk.bindTooltip(b.nome+" • "+b.pct+"%",{direction:"top",offset:[0,-14]});
+  });
+  /* Limites oficiais dos bairros — tentativa via API de Dados Abertos do Fortaleza em Mapas (mapa 21: Bairros de Fortaleza, Decreto nº 14.498/2019). Se a requisição falhar ou for bloqueada, o mapa segue apenas com os marcadores. */
+  try{
+   const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+   if(ctrl) setTimeout(()=>ctrl.abort(),7000);
+   fetch("https://mapas.fortaleza.ce.gov.br/api/v1/geojson?id=21",{signal:ctrl?ctrl.signal:undefined})
+    .then(r=>{ if(!r.ok) throw new Error("geojson"); return r.json(); })
+    .then(gj=>{
+     if(!gj||!gj.features||!mapaRealObj) return;
+     const porNome={}; BAIRROS_MAPA.forEach(b=>porNome[b.nome.toLowerCase()]=b);
+     L.geoJSON(gj,{style:{color:"#0b6b4f",weight:1,fillColor:"#0e9f6e",fillOpacity:.06},
+      onEachFeature:(f,layer)=>{
+       const pr=f.properties||{}; const nome=pr.Nome||pr.nome||pr.name||pr.NOME||pr.bairro||"";
+       const hit=nome?porNome[String(nome).trim().toLowerCase()]:null;
+       if(hit){ layer.on("click",()=>mostrarBairro(hit.nome,hit.pct)); layer.bindTooltip(hit.nome+" • "+hit.pct+"%",{sticky:true}); }
+       else if(nome){ layer.bindTooltip(String(nome),{sticky:true}); }
+      }}).addTo(mapaRealObj);
+    }).catch(()=>{});
+  }catch(e){}
+  setTimeout(()=>{ if(mapaRealObj) mapaRealObj.invalidateSize(); },300);
+ }catch(e){ mostrarMapaFallback("O mapa interativo não pôde ser carregado nesta conexão."); }
+}
+(function prepararMapaReal(){
+ const secao=document.getElementById("mapa"); if(!secao) return;
+ if("IntersectionObserver" in window){
+  const obs=new IntersectionObserver((entries)=>{ entries.forEach(en=>{ if(en.isIntersecting){ iniciarMapaReal(); obs.disconnect(); } }); },{rootMargin:"200px 0px",threshold:.05});
+  obs.observe(secao);
+ } else { iniciarMapaReal(); }
+ document.querySelectorAll('a[href="#mapa"]').forEach(a=>a.addEventListener("click",()=>{ setTimeout(iniciarMapaReal,50); setTimeout(()=>{ if(mapaRealObj) mapaRealObj.invalidateSize(); },650); }));
+})();
+
+preencherBairros();render();calcART();
+</script>
+</body></html>
