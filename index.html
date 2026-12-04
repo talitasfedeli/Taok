@@ -86,7 +86,6 @@ footer a{color:#ffe08a}
 <p class="tag">OBRAS • FORTALEZA-CE • TABELA CONFEA 2026</p>
 <h1>Regularizar sua obra sem burocracia e sem susto no preço.</h1>
 <p>Diagnóstico em 30 segundos, custo real com taxa oficial do CREA-CE, engenheiro qualificado e selo verificável. Para o cidadão, para o engenheiro e para a cidade.</p>
-<p id="apiStatus" style="background:#ffffff22;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;display:inline-block">🐍 API Python: verificando conexão com a Vercel…</p>
 <p><a class="btn" href="#checkup" onclick="return irParaCheckup(event)">Gerar diagnóstico</a> <a class="btn sec" href="#checkup" onclick="return irParaCheckup(event)">Fazer check-up grátis</a> <a class="btn sec" href="#mapa">Ver Mapa de Regularidade</a></p>
 </section>
 <div class="kpi" aria-label="Indicadores da demonstração">
@@ -201,7 +200,6 @@ footer a{color:#ffe08a}
 <div class="loja-item"><h3>Checklist impresso da obra</h3><p>Custa 20 🪙. Passo a passo em papel para acompanhar a regularização.</p><button class="btn" type="button" onclick="resgatar(this,'Checklist impresso da obra',20)">Resgatar</button><p class="resgate-status" aria-live="polite"></p></div>
 <div class="loja-item"><h3>Desconto no Mutirão TáOK</h3><p>Custa 50 🪙. Benefício coletivo quando seu bairro desbloquear o mutirão.</p><button class="btn" type="button" onclick="resgatar(this,'Desconto no Mutirão TáOK',50)">Resgatar</button><p class="resgate-status" aria-live="polite"></p></div>
 </div>
-<p style="color:var(--muted)"><strong>Correção urgente:</strong> “Resgatar” agora sempre responde — confirma o resgate e desconta do saldo, ou avisa quantas moedas faltam. Nada fica sem retorno.</p>
 </section>
 
 <section class="card" id="fontes">
@@ -342,50 +340,5 @@ function fecharProposta(){document.getElementById("modalProposta").classList.rem
 document.getElementById("formProposta").addEventListener("submit",e=>{e.preventDefault();let proto="TAOK-PROP-"+Date.now().toString().slice(-6);let ganho=!S.proposta;S.proposta=true;if(ganho){S.moedas+=50;S.xp+=20}salvar();let msg="✅ Proposta solicitada! Protocolo da demonstração: "+proto+". Um engenheiro parceiro avaliaria e responderia em até 24h."+(ganho?" +50 TáCoins e +20 XP.":"");document.getElementById("propostaModalTxt").textContent=msg;document.getElementById("propostaStatus").textContent=msg;document.getElementById("propostaStatus2").textContent=msg;toast(msg)});
 function reiniciarDemo(){localStorage.removeItem("taok_melhorado");S={moedas:0,xp:0,score:0,missoes:0,check:false,proposta:false,resgates:[]};render();calcART();toast("Demo reiniciada — pronta para ensaiar o pitch de novo.")}
 preencherBairros();render();calcART();
-</script>
-
-<script>
-/* ===== TáOK — cliente da API Python na Vercel (com reserva local) =====
-   Estratégia do pitch: o cálculo local roda primeiro e NUNCA trava.
-   Depois a API Python confirma/atualiza com os mesmos valores.
-   Se a API estiver fora do ar, o site continua 100% no modo local. */
-async function taokApi(path, opts){
-  const r = await fetch(path, Object.assign({headers:{"Content-Type":"application/json"}}, opts||{}));
-  if(!r.ok){ try{ const e=await r.clone().json(); e.__http=r.status; return e; }catch(_){ throw new Error("HTTP "+r.status); } }
-  return r.json();
-}
-function marcarApiOnline(txt){ const el=document.getElementById("apiStatus"); if(el) el.textContent=txt||"🟢 API Python online — cálculos confirmados na Vercel"; }
-function marcarApiOffline(){ const el=document.getElementById("apiStatus"); if(el) el.textContent="⚪ API Python não respondeu aqui — modo local ativo (o pitch não trava)"; }
-window.addEventListener("DOMContentLoaded", async ()=>{
-  try{ const d=await taokApi("/api/bairros"); if(d && d.ok) marcarApiOnline("🟢 API Python online na Vercel — "+d.total_bairros+" bairros carregados do Python"); else marcarApiOffline(); }
-  catch(e){ marcarApiOffline(); }
-});
-/* Check-up: segundo ouvinte — confirma na API sem bloquear o resultado local */
-document.getElementById("formCheck").addEventListener("submit", async ()=>{
-  try{
-    const d=await taokApi("/api/checkup",{method:"POST",body:JSON.stringify({tem_art:document.getElementById("cArt").checked,tem_alvara:document.getElementById("cAlvara").checked,tem_engenheiro:document.getElementById("cEng").checked,bairro:document.getElementById("bairroCheck").value,consentimento:document.getElementById("consent").checked})});
-    if(d && d.ok){ marcarApiOnline(); const r=document.getElementById("resultadoCheckup"); if(r && r.classList.contains("show")) r.insertAdjacentHTML("beforeend","<p style='margin:8px 0 0'><small>✓ Confirmado pela API Python na Vercel — score "+d.score+"/100 ("+d.fonte+")</small></p>"); }
-  }catch(e){ /* modo local já respondeu */ }
-});
-/* Calculadora: confirma na API a cada mudança de valor */
-document.getElementById("valorObra").addEventListener("change", async ()=>{
-  try{
-    const v=parseFloat(document.getElementById("valorObra").value)||0;
-    const d=await taokApi("/api/calculadora?valor="+encodeURIComponent(v));
-    if(d && d.ok){ document.getElementById("faixaTxt").textContent=d.faixa; document.getElementById("taxaTxt").textContent=d.taxa_art_formatado; document.getElementById("honTxt").textContent=d.honorario_formatado; document.getElementById("totalTxt").textContent=d.total_formatado; marcarApiOnline(); }
-  }catch(e){ /* valor local permanece */ }
-});
-/* Selo: envolver a função original, confirmando na API */
-(function(){
-  const original = window.verificarSelo;
-  window.verificarSelo = async function(){
-    if(original) original();
-    try{
-      const c=document.getElementById("seloInput").value.trim();
-      const d=await taokApi("/api/selo?codigo="+encodeURIComponent(c));
-      if(d && d.ok){ document.getElementById("seloTxt").textContent=(d.valido?"✅ ":"❌ ")+d.mensagem+" [confirmado: API Python]"; marcarApiOnline(); }
-    }catch(e){}
-  };
-})();
 </script>
 </body></html>
