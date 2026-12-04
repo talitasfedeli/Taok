@@ -1,0 +1,4 @@
+# TáOK API — nenhuma dependência externa.
+# Os endpoints usam apenas a biblioteca padrão do Python (http.server),
+# que é o formato nativo de Python Functions da Vercel.
+# Se um dia usar Flask/FastAPI, adicione aqui e a Vercel instala no deploy.
